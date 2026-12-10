@@ -4,7 +4,7 @@ Każde zadanie odpowiada dokładnie jednemu małemu commitowi.
 
 ---
 
-- [ ] **T01** Szkielet solucji .NET 10 (WPF + xUnit) i konfiguracja gita: `.gitignore`, `Notatnik.sln`, `Notatnik/Notatnik.csproj` (`net10.0-windows`, WPF), minimalne `App.xaml(.cs)` i `MainWindow.xaml(.cs)` z tytułem okna „Notatnik” oraz `Notatnik.Tests/Notatnik.Tests.csproj`. *(Podstawa pod `K1`, `K7`.)*
+- [x] **T01** Szkielet solucji .NET 10 (WPF + xUnit) i konfiguracja gita: `.gitignore`, `Notatnik.sln`, `Notatnik/Notatnik.csproj` (`net10.0-windows`, WPF), minimalne `App.xaml(.cs)` i `MainWindow.xaml(.cs)` z tytułem okna „Notatnik” oraz `Notatnik.Tests/Notatnik.Tests.csproj`. *(Podstawa pod `K1`, `K7`.)*
       Gotowe, gdy: `dotnet build Notatnik.sln` i `dotnet test Notatnik.sln` kończą się kodem `0`, `Notatnik.exe` otwiera okno w `< 2 s`, a `git status --short` nie pokazuje `bin/` ani `obj/`. Commit `T01: szkielet solucji WPF i projektu testow`.
 
 - [ ] **T02** Model `Notatnik/Models/Notatka.cs` i logika `Notatnik/Services/LogikaNotatnika.cs` wraz z `Notatnik.Tests/LogikaNotatnikaTests.cs`: notatka powitalna („Witamy w Notatniku”), sortowanie malejące po `UpdatedAt`, odrzucanie zapisu przy obu pustych/białych polach, tytuł domyślny „Bez tytułu”, porównywanie faktycznych zmian tytułu/treści, aktualizacja z zachowaniem `Id` i `CreatedAt`, format `dd.mm.rrrr gg:mm` oraz jednolinijkowy skrót treści (lub „Brak treści”). *(Reguły dla `K3`, `K4`, `K5`, `K8`, `K9`.)*

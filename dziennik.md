@@ -44,3 +44,9 @@ Zgodnie z dokumentacją Antigravity opisaną w lekcji 4d edytor wytwarza w osobn
 4. **Czy zszedł na teren specyfikacji lub konstytucji?**
    - **Tak, częściowo zszedł na teren specyfikacji:** w sekcji 1 streścił wymagania z `spec.md` („co” robi notatnik: układ okna, sortowanie, `Ctrl+S`, obsługa pustej notatki), w sekcji 6 powtórzył kryteria `K1–K7`, a w sekcji 2B zaczął proponować elementy widoczne dla użytkowniczki (np. przykładowy tekst ostrzeżenia `"Wpisz tytuł notatki"` czy tytuł domyślny `"Bez tytułu"`). Z drugiej strony dobrze wyczuł, że otwarte pytania z `Do ustalenia` są własnością specyfikacji i wymagają decyzji przed Etapem 1, zamiast cicho przyjmować jedno rozwiązanie za mnie.
    - **Na teren konstytucji nie zszedł jako autorka nowych zasad** — nie dopisał nowych reguł ogólnych projektu, jedynie streścił istniejące punkty `konstytucja.md` w sekcji 1 zamiast od razu wykonać krótkie sprawdzenie zgodności na początku planu.
+
+---
+
+## Zadanie 4.8 — Dziennik budowy `001-notatnik`
+
+- **2026-12-10 — T01 (szkielet solucji):** Utworzyłam `.gitignore`, `Notatnik.sln`, projekt WPF `Notatnik` (`net10.0-windows`) i `Notatnik.Tests` (`xUnit`). `dotnet build Notatnik.sln` zakończył się 0 błędów i 0 ostrzeżeń; `dotnet test Notatnik.sln` przeszedł (`1/1`); okno z tytułem `Notatnik` otworzyło się w `644 ms` (`< 2 s`).
