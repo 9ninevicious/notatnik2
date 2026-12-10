@@ -10,7 +10,8 @@
         MinHeight="420"
         MinWidth="680"
         Background="#F7F8FA"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        PreviewKeyDown="Window_PreviewKeyDown">
     <Grid Margin="14">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="310" MinWidth="220" MaxWidth="460" />
