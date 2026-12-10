@@ -3,10 +3,181 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:Notatnik"
         mc:Ignorable="d"
-        Title="Notatnik" Height="450" Width="800">
-    <Grid>
+        Title="Notatnik"
+        Height="560"
+        Width="900"
+        MinHeight="420"
+        MinWidth="680"
+        Background="#F7F8FA"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="14">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="310" MinWidth="220" MaxWidth="460" />
+            <ColumnDefinition Width="10" />
+            <ColumnDefinition Width="*" MinWidth="340" />
+        </Grid.ColumnDefinitions>
 
+        <!-- Lewy panel: lista zapisanych notatek -->
+        <Border Grid.Column="0"
+                Background="White"
+                BorderBrush="#D9DEE7"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0"
+                           Text="Zapisane notatki"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           Foreground="#1E2430"
+                           Margin="2,0,2,10" />
+
+                <ListBox x:Name="ListaNotatek"
+                         Grid.Row="1"
+                         BorderThickness="0"
+                         Background="Transparent"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         SelectionChanged="ListaNotatek_SelectionChanged">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="Padding" Value="8,7" />
+                            <Setter Property="Margin" Value="0,0,0,4" />
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Tytul}"
+                                           FontWeight="SemiBold"
+                                           FontSize="13.5"
+                                           Foreground="#1E2430"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding DataTekst}"
+                                           FontSize="11.5"
+                                           Foreground="#5C6678"
+                                           Margin="0,2,0,2" />
+                                <TextBlock Text="{Binding Podglad}"
+                                           FontSize="12"
+                                           Foreground="#3C4555"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <TextBlock x:Name="PustaListaInfo"
+                           Grid.Row="1"
+                           Text="Brak zapisanych notatek. Wpisz pierwszą po prawej stronie."
+                           TextWrapping="Wrap"
+                           Foreground="#6C7689"
+                           FontSize="13"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           TextAlignment="Center"
+                           Margin="12"
+                           Visibility="Collapsed" />
+            </Grid>
+        </Border>
+
+        <GridSplitter Grid.Column="1"
+                      Width="10"
+                      HorizontalAlignment="Stretch"
+                      Background="Transparent" />
+
+        <!-- Prawy panel: obszar edycji i akcje -->
+        <Border Grid.Column="2"
+                Background="White"
+                BorderBrush="#D9DEE7"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="14">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Border x:Name="PasekKomunikatu"
+                        Grid.Row="0"
+                        Background="#FFF4E5"
+                        BorderBrush="#F2C97D"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Padding="10,8"
+                        Margin="0,0,0,10"
+                        Visibility="Collapsed">
+                    <TextBlock x:Name="TekstKomunikatu"
+                               TextWrapping="Wrap"
+                               Foreground="#6E4200"
+                               FontSize="12.5" />
+                </Border>
+
+                <TextBlock Grid.Row="1"
+                           Text="Tytuł"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           Foreground="#1E2430"
+                           Margin="0,0,0,4" />
+
+                <TextBox x:Name="PoleTytulu"
+                         Grid.Row="2"
+                         FontSize="14"
+                         Padding="8,6"
+                         Margin="0,0,0,10"
+                         BorderBrush="#C5CCD8"
+                         BorderThickness="1" />
+
+                <TextBlock Grid.Row="3"
+                           Text="Treść"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           Foreground="#1E2430"
+                           Margin="0,0,0,4" />
+
+                <TextBox x:Name="PoleTresci"
+                         Grid.Row="4"
+                         FontSize="13.5"
+                         Padding="8"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto"
+                         VerticalContentAlignment="Top"
+                         BorderBrush="#C5CCD8"
+                         BorderThickness="1"
+                         Margin="0,0,0,12" />
+
+                <StackPanel Grid.Row="5"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Right">
+                    <Button x:Name="PrzyciskNowa"
+                            Content="Nowa notatka"
+                            Padding="14,7"
+                            Margin="0,0,8,0"
+                            Click="PrzyciskNowa_Click" />
+                    <Button x:Name="PrzyciskZapisz"
+                            Content="Zapisz (Ctrl+S)"
+                            Padding="14,7"
+                            Margin="0,0,8,0"
+                            FontWeight="SemiBold"
+                            Click="PrzyciskZapisz_Click" />
+                    <Button x:Name="PrzyciskUsun"
+                            Content="Usuń"
+                            Padding="14,7"
+                            IsEnabled="False"
+                            Click="PrzyciskUsun_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
     </Grid>
 </Window>
