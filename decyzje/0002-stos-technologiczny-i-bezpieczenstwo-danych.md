@@ -7,8 +7,8 @@ Po domknięciu otwartych pytań w specyfikacji `001-notatnik` potrzebuję wybra�
 ## Decyzja
 
 1. **Aplikacja okienkowa w C# / .NET 10 (WPF)** z projektem testowym `xUnit` (wbudowane szablony `dotnet new wpf` i `dotnet new xunit`).
-2. **Stała lokalizacja danych:** `%LocalAppData%\NotatnikV2\notatki.json`, niezależna od bieżącego katalogu uruchomienia.
-3. **Bezpieczny zapis i ochrona przy starcie:** zapis przez plik tymczasowy `notatki.json.tmp` wraz z utrzymywaniem kopii zapasowej `notatki.json.bak` przed podmianą docelowego pliku; przy uszkodzonym lub pustym pliku na starcie program zabezpiecza go jako `notatki.uszkodzony-<znacznik>.json`, informuje użytkowniczkę po polsku i startuje z pustą listą.
+2. **Stała lokalizacja i schemat danych:** `%LocalAppData%\NotatnikV2\notatki.json`; tablica obiektów JSON z polami z decyzji `0001` (`Id`, `Title`, `Content`, `CreatedAt`, `UpdatedAt` w formacie ISO 8601 z lokalnym przesunięciem strefy czasowej). Poprawny pusty zbiór zapisany jako `[]` oznacza brak notatek bez błędu.
+3. **Bezpieczny zapis i ochrona przy starcie:** zapis przez plik tymczasowy `notatki.json.tmp` wraz z utrzymywaniem kopii zapasowej `notatki.json.bak` przed podmianą docelowego pliku; przy pliku 0-bajtowym, uszkodzonym lub o nieprawidłowej strukturze na starcie program zabezpiecza go jako `notatki.uszkodzony-<znacznik>.json`, informuje użytkowniczkę po polsku i startuje z pustą listą.
 
 ## Odrzucone
 
