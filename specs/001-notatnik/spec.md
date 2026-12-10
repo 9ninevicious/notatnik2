@@ -1,5 +1,8 @@
 # 001 — Notatnik: tworzenie, przeglądanie, edycja i usuwanie notatek
 
+**Utworzono:** 03.12.2026  
+**Status:** Szkic (6 otwartych pytań w sekcji „Do ustalenia” przed planowaniem finalnej budowy)
+
 ## Cel
 
 Jedna osoba szybko zapisuje notatki na własnym komputerze, wraca do nich po czasie, poprawia je i usuwa niepotrzebne wpisy bez konieczności ręcznego edytowania pliku z danymi.
