@@ -1,7 +1,7 @@
 # 001 — Notatnik: tworzenie, przeglądanie, edycja i usuwanie notatek
 
 **Utworzono:** 03.12.2026  
-**Status:** Szkic (6 otwartych pytań w sekcji „Do ustalenia” przed planowaniem finalnej budowy)
+**Status:** Gotowa do planu (wszystkie punkty „Do ustalenia” zamknięte 10.12.2026)
 
 ## Cel
 
@@ -16,13 +16,13 @@ Dla jednej użytkowniczki pracującej lokalnie i offline na jednym komputerze, k
 1. Program wyświetla okno podzielone na listę zapisanych notatek oraz obszar edycji wybranej lub nowej notatki.
 2. Lista notatek jest posortowana malejąco według daty ostatniej modyfikacji (najnowsza lub ostatnio zmieniona notatka znajduje się na górze); każdy element listy pokazuje tytuł, datę i godzinę modyfikacji w czytelnej polskiej formie (np. `dd.mm.rrrr gg:mm`) oraz krótki podgląd treści (a gdy treść jest pusta — krótki polski opis braku treści).
 3. Obszar edycji zawiera pole na tytuł, wielowierszowe pole na treść, przycisk rozpoczęcia nowej notatki, przycisk zapisu (obsługiwany też skrótem klawiszowym `Ctrl+S`) oraz przycisk usunięcia wybranej notatki.
-4. Wybranie notatki z listy wczytuje jej tytuł i treść do edycji; zapisanie zmian aktualizuje tę samą notatkę oraz jej datę modyfikacji, zachowując jej unikalny identyfikator i pierwotną datę utworzenia.
-5. Rozpoczęcie nowej notatki odznacza bieżący wybór na liście, czyści pola tytułu i treści oraz wyłącza możliwość usunięcia do czasu wybrania lub zapisania notatki.
-6. Po zapisaniu nowej notatki pozostaje ona wybrana na liście i w edytorze, dzięki czemu kolejne zapisy aktualizują tę samą notatkę zamiast tworzyć duplikat.
-7. Wszystkie notatki są przechowywane lokalnie w jednym pliku `notatki.json` w kodowaniu UTF-8 z czytelnymi polskimi znakami; każda notatka zapisuje unikalny identyfikator, tytuł, treść, datę utworzenia oraz datę ostatniej modyfikacji.
-8. Po każdym zapisie lub usunięciu notatki lista w oknie i plik `notatki.json` od razu pokazują aktualny stan zbioru; usunięcie wszystkich notatek pozostawia pustą listę (bez odtwarzania notatki powitalnej przy kolejnym starcie, dopóki plik `notatki.json` istnieje).
-9. Gdy jednocześnie tytuł i treść są puste (lub zawierają same białe znaki), pusta notatka nie jest zapisywana do pliku `notatki.json`, a program pokazuje w oknie prosty polski komunikat.
-10. Gdy przy pierwszym uruchomieniu plik `notatki.json` jeszcze nie istnieje, program tworzy go automatycznie z jedną polską notatką powitalną i pokazuje ją na liście.
+4. Przy uruchomieniu programu z istniejącymi notatkami edytor startuje pusty w trybie nowej notatki; wybranie notatki z listy wczytuje jej tytuł i treść do edycji. Zapisanie zmian aktualizuje tę samą notatkę oraz jej datę modyfikacji, zachowując jej unikalny identyfikator i pierwotną datę utworzenia; zapisanie wybranej notatki bez wprowadzenia zmian nie aktualizuje daty modyfikacji ani jej miejsca na liście.
+5. Rozpoczęcie nowej notatki odznacza bieżący wybór na liście, czyści pola tytułu i treści oraz wyłącza możliwość usunięcia do czasu wybrania lub zapisania notatki. Przy próbie przejścia do innej notatki, rozpoczęcia nowej notatki lub zamknięcia okna z niezapisanymi zmianami program pyta użytkowniczkę prostym polskim komunikatem, czy zapisać zmiany.
+6. Po zapisaniu nowej notatki pozostaje ona wybrana na liście i w edytorze, dzięki czemu kolejne zapisy aktualizują tę samą notatkę zamiast tworzyć duplikat. Usunięcie wybranej notatki wymaga potwierdzenia prostym polskim pytaniem.
+7. Wszystkie notatki są przechowywane lokalnie w jednym pliku `notatki.json` w stałym folderze danych użytkowniczki na komputerze (niezależnie od folderu uruchomienia programu), w kodowaniu UTF-8 z czytelnymi polskimi znakami; każda notatka zapisuje unikalny identyfikator, tytuł, treść, datę utworzenia oraz datę ostatniej modyfikacji.
+8. Po każdym zapisie lub usunięciu notatki lista w oknie i plik `notatki.json` od razu pokazują aktualny stan zbioru; usunięcie wszystkich notatek pozostawia pustą listę (bez odtwarzania notatki powitalnej przy kolejnym starcie, dopóki plik `notatki.json` istnieje). Przed nadpisaniem istniejącego pliku program utrzymuje kopię zapasową poprzedniego stanu i wykonuje bezpieczny zapis tak, aby błąd zapisu (np. blokada pliku) nie zniszczył dotychczasowych notatek, a program pokazał prosty polski komunikat.
+9. Gdy jednocześnie tytuł i treść są puste (lub zawierają same białe znaki), pusta notatka nie jest zapisywana do pliku `notatki.json`, a program pokazuje w oknie prosty polski komunikat. Gdy treść jest wpisana, ale pole tytułu jest puste (lub zawiera same białe znaki), program automatycznie nadaje tytuł domyślny „Bez tytułu”.
+10. Gdy przy pierwszym uruchomieniu plik `notatki.json` jeszcze nie istnieje, program tworzy go automatycznie z jedną polską notatką powitalną i pokazuje ją na liście. Gdy plik `notatki.json` istnieje, ale jest pusty lub uszkodzony, program zabezpiecza go pod osobną nazwą przed nadpisaniem, pokazuje w oknie prosty polski komunikat i uruchamia się z pustą listą, pozwalając dalej notować.
 11. Wszystkie etykiety, podpowiedzi i komunikaty w oknie są napisane po polsku w prostym języku (bez technicznego żargonu), z poprawnymi polskimi znakami.
 
 ## Czego nie robi
@@ -54,14 +54,18 @@ Sprawdzenie: kliknąć rozpoczęcie nowej notatki, wpisać same spacje lub zosta
 K6. Kiedy mam co najmniej dwie notatki, wybiorę jedną z nich i ją usunę, a następnie usunę też ostatnią notatkę i uruchomię program ponownie, to po każdym usunięciu wpis od razu znika z listy i z `notatki.json`, a po restarcie z pustym plikiem lista pozostaje pusta i notatka powitalna nie tworzy się ponownie.
 Sprawdzenie: przy dwóch notatkach usunąć jedną i sprawdzić listę oraz `notatki.json`; potem usunąć drugą, zrestartować program i sprawdzić pustą listę.
 
-K7. Kiedy zapiszę nową notatkę, zmienię inną i zamknę program, a potem uruchomię go ponownie (także przy kilkudziesięciu zapisanych notatkach), to okno otwiera się w mniej niż 2 sekundy i lista wczytuje z `notatki.json` dokładnie te same notatki (tytuły, treści, daty) oraz w tej samej kolejności.
-Sprawdzenie: wykonać zapis i edycję, zamknąć program, uruchomić ponownie mierząc czas otwarcia okna i porównać listę z zawartością `notatki.json`.
+K7. Kiedy zapiszę nową notatkę, zmienię inną i zamknę program, a potem uruchomię go ponownie (także przy kilkudziesięciu zapisanych notatkach), to okno otwiera się w mniej niż 2 sekundy i lista wczytuje z `notatki.json` dokładnie te same notatki (tytuły, treści, daty) oraz w tej samej kolejności, bez względu na folder roboczy uruchomienia.
+Sprawdzenie: wykonać zapis i edycję, zamknąć program, uruchomić ponownie z innego katalogu roboczego mierząc czas otwarcia okna i porównać listę z zawartością `notatki.json`.
+
+K8. Kiedy wpiszę treść notatki, zostawię puste pole tytułu i wywołam zapis, to program zapisze notatkę z tytułem „Bez tytułu” i pokaże ją na liście oraz w `notatki.json`.
+Sprawdzenie: wpisać samą treść bez tytułu, zapisać i sprawdzić listę oraz wpis w `notatki.json`.
+
+K9. Kiedy zapiszę wybraną notatkę bez wprowadzania zmian w tytule i treści, to jej data modyfikacji oraz kolejność na liście pozostają bez zmian; a kiedy spróbuję usunąć notatkę albo wyjść z niezapisanymi zmianami, program zapyta o potwierdzenie po polsku.
+Sprawdzenie: wybrać starszą notatkę i zapisać ją bez zmian — sprawdzić pozycję i datę; następnie sprawdzić okno potwierdzenia przy usunięciu i próbie opuszczenia zmienionej notatki.
+
+K10. Kiedy plik `notatki.json` przy starcie jest uszkodzony lub pusty albo zapis pliku nie może dojść do skutku (np. przez blokadę zapisu), to program nie traci dotychczasowych danych (tworzy zabezpieczoną kopię uszkodzonego pliku lub zachowuje poprzedni `notatki.json`) i pokazuje prosty polski komunikat w oknie.
+Sprawdzenie: podstawić uszkodzony `notatki.json`, uruchomić program i sprawdzić komunikat oraz zachowaną kopię; osobno zasymulować błąd zapisu i sprawdzić zachowanie oryginalnego pliku.
 
 ## Do ustalenia
 
-- [DO USTALENIA] **Bezpieczny zapis i ochrona istniejących danych:** zgodnie z konstytucją błąd zapisu nie może prowadzić do utraty dotychczasowych notatek — w jaki sposób program ma chronić istniejący plik `notatki.json` podczas zapisu (np. czy ma utrzymywać kopię zapasową sprzed zapisu) oraz jaki prosty polski komunikat ma pokazać, gdy zapis nie może dojść do skutku (np. gdy plik jest zablokowany przez inny program)?
-- [DO USTALENIA] **Nieczytelny lub pusty plik przy starcie:** co ma zrobić program przy uruchomieniu, gdy plik `notatki.json` istnieje, ale jest pusty albo uszkodzony (np. po ręcznej edycji): jak zabezpieczyć uszkodzony plik przed nadpisaniem, czy i jak pozwolić użytkowniczce dalej notować oraz jaki prosty polski komunikat bez technicznego żargonu wyświetlić?
-- [DO USTALENIA] **Pusty tytuł przy wpisanej treści:** co ma się stać, gdy treść notatki jest wpisana, ale pole tytułu jest puste — czy zapis ma być zablokowany (lub przycisk zapisu nieaktywny) z polskim ostrzeżeniem o wymaganym tytule, czy program ma automatycznie nadać tytuł domyślny (np. „Bez tytułu”)?
-- [DO USTALENIA] **Stała lokalizacja pliku `notatki.json`:** w jednym, stałym miejscu na dysku program ma tworzyć i otwierać plik `notatki.json` (np. stały folder danych użytkowniczki albo folder uruchomienia programu), aby start z innego katalogu nigdy nie tworzył drugiej, osobnej kopii notatek?
-- [DO USTALENIA] **Potwierdzanie usunięcia i niezapisane zmiany:** czy usunięcie notatki ma następować od razu po kliknięciu przycisku usunięcia, czy po potwierdzeniu przez użytkowniczkę; oraz co ma się stać z niezapisanymi zmianami w edytorze przy przejściu do innej notatki, rozpoczęciu nowej notatki lub zamknięciu okna?
-- [DO USTALENIA] **Zapis bez zmian i stan początkowy edytora:** czy zapisanie wybranej notatki bez wprowadzenia żadnych zmian w tytule i treści ma aktualizować jej datę modyfikacji (i przesuwać ją na górę listy), czy pozostawiać ją bez zmian; oraz czy przy starcie z istniejącymi notatkami najnowsza notatka ma być od razu wczytana do edytora, czy edytor ma czekać pusty na nową notatkę?
+Brak otwartych pytań — wszystkie punkty zostały rozstrzygnięte przed planowaniem.
