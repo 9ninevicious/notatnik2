@@ -50,3 +50,4 @@ Zgodnie z dokumentacją Antigravity opisaną w lekcji 4d edytor wytwarza w osobn
 ## Zadanie 4.8 — Dziennik budowy `001-notatnik`
 
 - **2026-12-10 — T01 (szkielet solucji):** Utworzyłam `.gitignore`, `Notatnik.sln`, projekt WPF `Notatnik` (`net10.0-windows`) i `Notatnik.Tests` (`xUnit`). `dotnet build Notatnik.sln` zakończył się 0 błędów i 0 ostrzeżeń; `dotnet test Notatnik.sln` przeszedł (`1/1`); okno z tytułem `Notatnik` otworzyło się w `644 ms` (`< 2 s`).
+- **2026-12-10 — T02 (model i logika domenowa):** Utworzyłam `Notatka.cs`, `LogikaNotatnika.cs` oraz `LogikaNotatnikaTests.cs` (usunęłam szablonowe `UnitTest1.cs`). `dotnet test Notatnik.sln --filter FullyQualifiedName~LogikaNotatnikaTests` przeszedł `12/12` w `39 ms`.
