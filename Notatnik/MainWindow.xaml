@@ -11,7 +11,8 @@
         MinWidth="680"
         Background="#F7F8FA"
         WindowStartupLocation="CenterScreen"
-        PreviewKeyDown="Window_PreviewKeyDown">
+        PreviewKeyDown="Window_PreviewKeyDown"
+        Closing="Window_Closing">
     <Grid Margin="14">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="310" MinWidth="220" MaxWidth="460" />

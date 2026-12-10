@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.ComponentModel;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Notatnik.Models;
@@ -75,6 +76,26 @@ public partial class MainWindow : Window
         }
     }
 
+    private void PrzywrocZaznaczenieBezZmianyEdytora()
+    {
+        _trwaZmianaWyboru = true;
+        try
+        {
+            if (_stan.WybranaNotatka is null)
+            {
+                ListaNotatek.SelectedItem = null;
+            }
+            else if (ListaNotatek.ItemsSource is IEnumerable<ElementListyNotatki> elementy)
+            {
+                ListaNotatek.SelectedItem = elementy.FirstOrDefault(e => e.Zrodlo.Id == _stan.WybranaNotatka.Id);
+            }
+        }
+        finally
+        {
+            _trwaZmianaWyboru = false;
+        }
+    }
+
     private void PrzejdzDoNowejNotatki()
     {
         _stan.RozpocznijNowa();
@@ -105,6 +126,24 @@ public partial class MainWindow : Window
         PasekKomunikatu.Visibility = Visibility.Collapsed;
     }
 
+    private DecyzjaNiezapisanychZmian ZapytajONiezapisaneZmiany()
+    {
+        var wybor = MessageBox.Show(
+            this,
+            "Masz niezapisane zmiany w bieżącej notatce. Czy zapisać je przed kontynuowaniem?\n\nTak — zapisz zmiany\nNie — odrzuć zmiany\nAnuluj — wróć do edycji",
+            "Niezapisane zmiany",
+            MessageBoxButton.YesNoCancel,
+            MessageBoxImage.Question,
+            MessageBoxResult.Yes);
+
+        return wybor switch
+        {
+            MessageBoxResult.Yes => DecyzjaNiezapisanychZmian.Zapisz,
+            MessageBoxResult.No => DecyzjaNiezapisanychZmian.Odrzuc,
+            _ => DecyzjaNiezapisanychZmian.Anuluj
+        };
+    }
+
     private void ZapiszBiezacaNotatke()
     {
         var wynik = _stan.Zapisz(PoleTytulu.Text, PoleTresci.Text, DateTimeOffset.Now);
@@ -133,11 +172,40 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (_stan.WybranaNotatka is not null && element.Zrodlo.Id == _stan.WybranaNotatka.Id)
+        {
+            return;
+        }
+
+        var doceloweId = element.Zrodlo.Id;
+        var moznaOpuscic = _stan.SprobujOpuscicEdytor(
+            PoleTytulu.Text,
+            PoleTresci.Text,
+            ZapytajONiezapisaneZmiany,
+            DateTimeOffset.Now,
+            out var komunikat,
+            out var zapisano);
+
+        if (!moznaOpuscic)
+        {
+            PrzywrocZaznaczenieBezZmianyEdytora();
+            if (!string.IsNullOrWhiteSpace(komunikat))
+            {
+                PokazKomunikat(komunikat);
+            }
+            return;
+        }
+
         UkryjKomunikat();
-        var wybrana = _stan.Wybierz(element.Zrodlo.Id);
+        var wybrana = _stan.Wybierz(doceloweId);
         if (wybrana is null)
         {
             return;
+        }
+
+        if (zapisano)
+        {
+            OdswiezListe(wybrana.Id);
         }
 
         PoleTytulu.Text = wybrana.Title;
@@ -147,7 +215,29 @@ public partial class MainWindow : Window
 
     private void PrzyciskNowa_Click(object sender, RoutedEventArgs e)
     {
+        var moznaOpuscic = _stan.SprobujOpuscicEdytor(
+            PoleTytulu.Text,
+            PoleTresci.Text,
+            ZapytajONiezapisaneZmiany,
+            DateTimeOffset.Now,
+            out var komunikat,
+            out var zapisano);
+
+        if (!moznaOpuscic)
+        {
+            if (!string.IsNullOrWhiteSpace(komunikat))
+            {
+                PokazKomunikat(komunikat);
+            }
+            return;
+        }
+
         UkryjKomunikat();
+        if (zapisano)
+        {
+            OdswiezListe(wybierzId: null);
+        }
+
         PrzejdzDoNowejNotatki();
         PoleTytulu.Focus();
     }
@@ -159,7 +249,38 @@ public partial class MainWindow : Window
 
     private void PrzyciskUsun_Click(object sender, RoutedEventArgs e)
     {
-        // Obsługa usuwania zostanie podpięta w zadaniu T06.
+        if (_stan.WybranaNotatka is null)
+        {
+            return;
+        }
+
+        var potwierdzenie = MessageBox.Show(
+            this,
+            "Czy na pewno chcesz usunąć wybraną notatkę?",
+            "Potwierdzenie usunięcia",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning,
+            MessageBoxResult.No);
+
+        if (potwierdzenie != MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        var wynik = _stan.UsunWybrana();
+        if (!wynik.Powodzenie)
+        {
+            if (!string.IsNullOrWhiteSpace(wynik.Komunikat))
+            {
+                PokazKomunikat(wynik.Komunikat);
+            }
+            return;
+        }
+
+        UkryjKomunikat();
+        OdswiezListe(wybierzId: null);
+        PrzejdzDoNowejNotatki();
+        PoleTytulu.Focus();
     }
 
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -168,6 +289,26 @@ public partial class MainWindow : Window
         {
             e.Handled = true;
             ZapiszBiezacaNotatke();
+        }
+    }
+
+    private void Window_Closing(object? sender, CancelEventArgs e)
+    {
+        var moznaZamknac = _stan.SprobujOpuscicEdytor(
+            PoleTytulu.Text,
+            PoleTresci.Text,
+            ZapytajONiezapisaneZmiany,
+            DateTimeOffset.Now,
+            out var komunikat,
+            out _);
+
+        if (!moznaZamknac)
+        {
+            e.Cancel = true;
+            if (!string.IsNullOrWhiteSpace(komunikat))
+            {
+                PokazKomunikat(komunikat);
+            }
         }
     }
 }

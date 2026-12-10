@@ -127,4 +127,98 @@ public sealed class StanEdytoraTests : IDisposable
             Assert.Null(stan.WybranaNotatka);
         }
     }
+
+    [Fact]
+    public void UsunWybrana_UsuwaDoZeraIPoRestarcieListaPozostajePusta()
+    {
+        var stan = new StanEdytora(new MagazynNotatek(_sciezka));
+        var t0 = DateTimeOffset.Now;
+        stan.WczytajPrzyStarcie(t0);
+        stan.Zapisz("Druga", "treść drugiej", t0.AddMinutes(1));
+        Assert.Equal(2, stan.Notatki.Count);
+
+        var pierwszaId = stan.Notatki[0].Id;
+        stan.Wybierz(pierwszaId);
+        var usun1 = stan.UsunWybrana();
+        Assert.True(usun1.Powodzenie);
+        Assert.Single(stan.Notatki);
+        Assert.False(stan.CzyMoznaUsunac);
+
+        stan.Wybierz(stan.Notatki[0].Id);
+        var usun2 = stan.UsunWybrana();
+        Assert.True(usun2.Powodzenie);
+        Assert.Empty(stan.Notatki);
+
+        var poRestarcie = new StanEdytora(new MagazynNotatek(_sciezka));
+        poRestarcie.WczytajPrzyStarcie(t0.AddMinutes(5));
+        Assert.Empty(poRestarcie.Notatki);
+    }
+
+    [Fact]
+    public void SprobujOpuscicEdytor_ObslugujeBrakZmianOrazWszystkieTrzyDecyzje()
+    {
+        var stan = new StanEdytora(new MagazynNotatek(_sciezka));
+        var t0 = DateTimeOffset.Now;
+        stan.WczytajPrzyStarcie(t0);
+        var id = stan.Notatki[0].Id;
+        var notatka = stan.Wybierz(id)!;
+
+        // Brak zmian (w tym stan identyczny po cofnięciu edycji) -> przechodzi bez pytania.
+        var zapytano = false;
+        var bezZmian = stan.SprobujOpuscicEdytor(
+            notatka.Title,
+            notatka.Content,
+            () => { zapytano = true; return DecyzjaNiezapisanychZmian.Anuluj; },
+            t0.AddMinutes(1),
+            out _,
+            out _);
+        Assert.True(bezZmian);
+        Assert.False(zapytano);
+
+        // Anuluj -> zostaje w edytorze.
+        var anuluj = stan.SprobujOpuscicEdytor(
+            "Zmieniony tytuł",
+            notatka.Content,
+            () => DecyzjaNiezapisanychZmian.Anuluj,
+            t0.AddMinutes(1),
+            out _,
+            out _);
+        Assert.False(anuluj);
+
+        // Odrzuć -> pozwala wyjść bez zapisu.
+        var odrzuc = stan.SprobujOpuscicEdytor(
+            "Zmieniony tytuł",
+            notatka.Content,
+            () => DecyzjaNiezapisanychZmian.Odrzuc,
+            t0.AddMinutes(1),
+            out _,
+            out var zapisanoPoOdrzuceniu);
+        Assert.True(odrzuc);
+        Assert.False(zapisanoPoOdrzuceniu);
+        Assert.Equal("Witamy w Notatniku", stan.Notatki[0].Title);
+
+        // Zapisz przy obu pustych polach -> blokuje wyjście komunikatem.
+        var pustyZapis = stan.SprobujOpuscicEdytor(
+            "",
+            "   ",
+            () => DecyzjaNiezapisanychZmian.Zapisz,
+            t0.AddMinutes(1),
+            out var komunikatPusty,
+            out _);
+        Assert.False(pustyZapis);
+        Assert.False(string.IsNullOrWhiteSpace(komunikatPusty));
+
+        // Zapisz poprawną zmianę -> zapisuje i pozwala przejść.
+        var zapis = stan.SprobujOpuscicEdytor(
+            "Poprawiony tytuł",
+            notatka.Content,
+            () => DecyzjaNiezapisanychZmian.Zapisz,
+            t0.AddMinutes(2),
+            out var komunikatZapis,
+            out var zapisano);
+        Assert.True(zapis);
+        Assert.True(zapisano);
+        Assert.Null(komunikatZapis);
+        Assert.Equal("Poprawiony tytuł", stan.Notatki[0].Title);
+    }
 }
